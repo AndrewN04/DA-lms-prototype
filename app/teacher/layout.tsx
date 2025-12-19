@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AIChat } from "@/components/ai-chat";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,8 +23,14 @@ import {
   LogOut,
   Menu,
   X,
+  Bell,
+  MessageSquare,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import {
+  mockTeacherNotifications,
+  getUnreadNotificationCount,
+} from "@/lib/mock-data";
 
 const navItems = [
   { href: "/teacher", label: "Dashboard", icon: LayoutDashboard },
@@ -31,6 +38,13 @@ const navItems = [
   { href: "/teacher/assignments", label: "Assignments", icon: ClipboardList },
   { href: "/teacher/students", label: "Students", icon: Users },
   { href: "/teacher/grades", label: "Grades", icon: GraduationCap },
+  { href: "/teacher/messages", label: "Messages", icon: MessageSquare },
+  {
+    href: "/teacher/notifications",
+    label: "Notifications",
+    icon: Bell,
+    badge: true,
+  },
 ];
 
 export default function TeacherLayout({ children }: { children: ReactNode }) {
@@ -104,6 +118,9 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
             <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
               {navItems.map((item) => {
                 const isActive = pathname === item.href;
+                const unreadCount = item.badge
+                  ? getUnreadNotificationCount(mockTeacherNotifications)
+                  : 0;
                 return (
                   <Link
                     key={item.href}
@@ -119,7 +136,14 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
                       }
                     `}
                   >
-                    <item.icon className="h-5 w-5" />
+                    <div className="relative">
+                      <item.icon className="h-5 w-5" />
+                      {item.badge && unreadCount > 0 && (
+                        <span className="absolute -top-1 -right-1 h-4 w-4 bg-primary text-[10px] font-bold text-white rounded-full flex items-center justify-center">
+                          {unreadCount > 9 ? "9+" : unreadCount}
+                        </span>
+                      )}
+                    </div>
                     {item.label}
                     {isActive && (
                       <motion.div
@@ -189,6 +213,9 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
           </motion.div>
         </main>
       </div>
+
+      {/* AI Teaching Assistant */}
+      <AIChat userRole="teacher" userName={user?.name} />
     </div>
   );
 }

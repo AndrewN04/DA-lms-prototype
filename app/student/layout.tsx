@@ -6,6 +6,7 @@ import { motion } from "motion/react";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AIChat } from "@/components/ai-chat";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,8 +23,15 @@ import {
   Menu,
   X,
   TrendingUp,
+  Bell,
+  User,
+  MessageSquare,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import {
+  mockStudentNotifications,
+  getUnreadNotificationCount,
+} from "@/lib/mock-data";
 
 const navItems = [
   { href: "/student", label: "Dashboard", icon: LayoutDashboard },
@@ -31,6 +39,13 @@ const navItems = [
   { href: "/student/assignments", label: "Assignments", icon: ClipboardList },
   { href: "/student/grades", label: "Grades", icon: GraduationCap },
   { href: "/student/progress", label: "Progress", icon: TrendingUp },
+  { href: "/student/messages", label: "Messages", icon: MessageSquare },
+  {
+    href: "/student/notifications",
+    label: "Notifications",
+    icon: Bell,
+    badge: true,
+  },
 ];
 
 export default function StudentLayout({ children }: { children: ReactNode }) {
@@ -104,6 +119,9 @@ export default function StudentLayout({ children }: { children: ReactNode }) {
             <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
               {navItems.map((item) => {
                 const isActive = pathname === item.href;
+                const unreadCount = item.badge
+                  ? getUnreadNotificationCount(mockStudentNotifications)
+                  : 0;
                 return (
                   <Link
                     key={item.href}
@@ -119,7 +137,14 @@ export default function StudentLayout({ children }: { children: ReactNode }) {
                       }
                     `}
                   >
-                    <item.icon className="h-5 w-5" />
+                    <div className="relative">
+                      <item.icon className="h-5 w-5" />
+                      {item.badge && unreadCount > 0 && (
+                        <span className="absolute -top-1 -right-1 h-4 w-4 bg-primary text-[10px] font-bold text-white rounded-full flex items-center justify-center">
+                          {unreadCount > 9 ? "9+" : unreadCount}
+                        </span>
+                      )}
+                    </div>
                     {item.label}
                     {isActive && (
                       <motion.div
@@ -157,7 +182,12 @@ export default function StudentLayout({ children }: { children: ReactNode }) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem>Profile Settings</DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/student/profile">
+                      <User className="h-4 w-4 mr-2" />
+                      My Profile
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout}>
                     <LogOut className="h-4 w-4 mr-2" />
@@ -189,6 +219,9 @@ export default function StudentLayout({ children }: { children: ReactNode }) {
           </motion.div>
         </main>
       </div>
+
+      {/* AI Learning Assistant */}
+      <AIChat userRole="student" userName={user?.name} />
     </div>
   );
 }

@@ -4,11 +4,14 @@ import {
     mockStudents,
     mockAssignments,
     mockSubmissions,
+    mockConversations,
     getCourseById,
     getStudentsByCourse,
     getAssignmentsByCourse,
     getSubmissionsByAssignment,
     getAssignmentById,
+    getConversationsForUser,
+    getUnreadMessageCount,
     subjectColors,
     assignmentTypeColors,
     statusColors,
@@ -16,6 +19,8 @@ import {
     type Student,
     type Assignment,
     type Submission,
+    type Message,
+    type Conversation,
 } from "./mock-data";
 
 describe("Mock Data Integrity", () => {
@@ -425,5 +430,139 @@ describe("Type Interfaces", () => {
         };
         expect(testSubmission.id).toBe("test-sub-1");
         expect(testSubmission.status).toBe("submitted");
+    });
+
+    it("Message type should be properly structured", () => {
+        const testMessage: Message = {
+            id: "test-msg-1",
+            senderId: "student-1",
+            senderName: "Test Student",
+            senderRole: "student",
+            content: "Hello, this is a test message",
+            timestamp: "2025-12-18T10:00:00",
+            read: false,
+        };
+        expect(testMessage.id).toBe("test-msg-1");
+        expect(testMessage.senderRole).toBe("student");
+        expect(testMessage.read).toBe(false);
+    });
+
+    it("Conversation type should be properly structured", () => {
+        const testConversation: Conversation = {
+            id: "test-conv-1",
+            participants: [
+                { id: "student-1", name: "Test Student", role: "student" },
+                { id: "teacher-1", name: "Test Teacher", role: "teacher" },
+            ],
+            lastMessage: "Hello!",
+            lastMessageTime: "2025-12-18T10:00:00",
+            unreadCount: 1,
+            messages: [],
+        };
+        expect(testConversation.id).toBe("test-conv-1");
+        expect(testConversation.participants).toHaveLength(2);
+        expect(testConversation.unreadCount).toBe(1);
+    });
+});
+
+describe("Messaging System", () => {
+    describe("mockConversations", () => {
+        it("should have valid conversation structure", () => {
+            expect(mockConversations.length).toBeGreaterThan(0);
+            mockConversations.forEach((conversation) => {
+                expect(conversation).toHaveProperty("id");
+                expect(conversation).toHaveProperty("participants");
+                expect(conversation).toHaveProperty("lastMessage");
+                expect(conversation).toHaveProperty("lastMessageTime");
+                expect(conversation).toHaveProperty("unreadCount");
+                expect(conversation).toHaveProperty("messages");
+                expect(conversation.participants.length).toBeGreaterThanOrEqual(2);
+            });
+        });
+
+        it("should have unique conversation IDs", () => {
+            const ids = mockConversations.map((c) => c.id);
+            const uniqueIds = new Set(ids);
+            expect(uniqueIds.size).toBe(ids.length);
+        });
+
+        it("should have valid messages in conversations", () => {
+            mockConversations.forEach((conversation) => {
+                conversation.messages.forEach((message) => {
+                    expect(message).toHaveProperty("id");
+                    expect(message).toHaveProperty("senderId");
+                    expect(message).toHaveProperty("senderName");
+                    expect(message).toHaveProperty("senderRole");
+                    expect(message).toHaveProperty("content");
+                    expect(message).toHaveProperty("timestamp");
+                    expect(message).toHaveProperty("read");
+                    expect(["student", "teacher"]).toContain(message.senderRole);
+                });
+            });
+        });
+
+        it("should have participants with valid roles", () => {
+            mockConversations.forEach((conversation) => {
+                conversation.participants.forEach((participant) => {
+                    expect(participant).toHaveProperty("id");
+                    expect(participant).toHaveProperty("name");
+                    expect(participant).toHaveProperty("role");
+                    expect(["student", "teacher"]).toContain(participant.role);
+                });
+            });
+        });
+    });
+
+    describe("getConversationsForUser", () => {
+        it("should return conversations for a valid user", () => {
+            const studentConversations = getConversationsForUser("student-1");
+            expect(studentConversations.length).toBeGreaterThan(0);
+            studentConversations.forEach((conversation) => {
+                const isParticipant = conversation.participants.some(
+                    (p) => p.id === "student-1"
+                );
+                expect(isParticipant).toBe(true);
+            });
+        });
+
+        it("should return conversations for a teacher", () => {
+            const teacherConversations = getConversationsForUser("teacher-1");
+            expect(teacherConversations.length).toBeGreaterThan(0);
+            teacherConversations.forEach((conversation) => {
+                const isParticipant = conversation.participants.some(
+                    (p) => p.id === "teacher-1"
+                );
+                expect(isParticipant).toBe(true);
+            });
+        });
+
+        it("should return empty array for non-existent user", () => {
+            const conversations = getConversationsForUser("non-existent-user");
+            expect(conversations).toHaveLength(0);
+        });
+    });
+
+    describe("getUnreadMessageCount", () => {
+        it("should return a number for valid user", () => {
+            const count = getUnreadMessageCount("student-1");
+            expect(typeof count).toBe("number");
+            expect(count).toBeGreaterThanOrEqual(0);
+        });
+
+        it("should return 0 for user with no conversations", () => {
+            const count = getUnreadMessageCount("non-existent-user");
+            expect(count).toBe(0);
+        });
+
+        it("should correctly count unread messages", () => {
+            // Get a user that has conversations
+            const userConversations = getConversationsForUser("student-1");
+            const expectedCount = userConversations.reduce(
+                (sum, conv) => sum + conv.unreadCount,
+                0
+            );
+            const actualCount = getUnreadMessageCount("student-1");
+            expect(actualCount).toBe(expectedCount);
+        });
     });
 });

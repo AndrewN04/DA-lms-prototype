@@ -52,21 +52,6 @@ export interface Submission {
     feedback?: string;
 }
 
-export interface GradeEntry {
-    studentId: string;
-    studentName: string;
-    courseId: string;
-    assignments: {
-        assignmentId: string;
-        assignmentTitle: string;
-        score: number | null;
-        totalPoints: number;
-        status: "graded" | "submitted" | "missing";
-    }[];
-    overallGrade: string;
-    percentage: number;
-}
-
 // Mock Courses
 export const mockCourses: Course[] = [
     {
@@ -309,3 +294,505 @@ export const statusColors: Record<string, string> = {
     published: "bg-green-100 text-green-700",
     closed: "bg-gray-100 text-gray-700",
 };
+
+// Notification types
+export interface Notification {
+    id: string;
+    type: "assignment" | "grade" | "deadline" | "announcement" | "submission";
+    title: string;
+    message: string;
+    courseId?: string;
+    courseName?: string;
+    timestamp: string;
+    read: boolean;
+    link?: string;
+}
+
+// Mock Notifications for Students
+export const mockStudentNotifications: Notification[] = [
+    {
+        id: "notif-1",
+        type: "assignment",
+        title: "New Assignment Posted",
+        message: "Quadratic Equations Quiz has been posted in Algebra I",
+        courseId: "course-1",
+        courseName: "Algebra I",
+        timestamp: "2025-12-18T10:30:00",
+        read: false,
+        link: "/student/assignments/assign-1",
+    },
+    {
+        id: "notif-2",
+        type: "grade",
+        title: "Grade Released",
+        message: "Your grade for Linear Functions Test is now available",
+        courseId: "course-1",
+        courseName: "Algebra I",
+        timestamp: "2025-12-18T09:15:00",
+        read: false,
+        link: "/student/grades",
+    },
+    {
+        id: "notif-3",
+        type: "deadline",
+        title: "Assignment Due Tomorrow",
+        message: "WWII Essay is due tomorrow at 11:59 PM",
+        courseId: "course-2",
+        courseName: "World History",
+        timestamp: "2025-12-17T18:00:00",
+        read: true,
+        link: "/student/assignments/assign-2",
+    },
+    {
+        id: "notif-4",
+        type: "announcement",
+        title: "Class Announcement",
+        message: "No class next Monday due to teacher conference",
+        courseId: "course-3",
+        courseName: "Biology",
+        timestamp: "2025-12-17T14:30:00",
+        read: true,
+    },
+    {
+        id: "notif-5",
+        type: "grade",
+        title: "Grade Released",
+        message: "Your grade for Renaissance Project is now available: A",
+        courseId: "course-2",
+        courseName: "World History",
+        timestamp: "2025-12-16T16:45:00",
+        read: true,
+        link: "/student/grades",
+    },
+    {
+        id: "notif-6",
+        type: "assignment",
+        title: "New Assignment Posted",
+        message: "Poetry Analysis has been posted in English Literature",
+        courseId: "course-4",
+        courseName: "English Literature",
+        timestamp: "2025-12-15T11:00:00",
+        read: true,
+        link: "/student/assignments/assign-4",
+    },
+    {
+        id: "notif-7",
+        type: "deadline",
+        title: "Assignment Due in 3 Days",
+        message: "Cell Biology Lab Report is due on Dec 22",
+        courseId: "course-3",
+        courseName: "Biology",
+        timestamp: "2025-12-19T08:00:00",
+        read: false,
+        link: "/student/assignments/assign-3",
+    },
+];
+
+// Mock Notifications for Teachers
+export const mockTeacherNotifications: Notification[] = [
+    {
+        id: "tnotif-1",
+        type: "submission",
+        title: "New Submission",
+        message: "Alex Chen submitted Quadratic Equations Quiz",
+        courseId: "course-1",
+        courseName: "Algebra I",
+        timestamp: "2025-12-18T14:30:00",
+        read: false,
+        link: "/teacher/assignments/assign-1",
+    },
+    {
+        id: "tnotif-2",
+        type: "submission",
+        title: "New Submission",
+        message: "Emma Wilson submitted WWII Essay",
+        courseId: "course-2",
+        courseName: "World History",
+        timestamp: "2025-12-18T13:45:00",
+        read: false,
+        link: "/teacher/assignments/assign-2",
+    },
+    {
+        id: "tnotif-3",
+        type: "deadline",
+        title: "Grading Reminder",
+        message: "15 submissions pending grading for Linear Functions Test",
+        courseId: "course-1",
+        courseName: "Algebra I",
+        timestamp: "2025-12-18T09:00:00",
+        read: true,
+        link: "/teacher/assignments/assign-5",
+    },
+    {
+        id: "tnotif-4",
+        type: "submission",
+        title: "Late Submission",
+        message: "Liam O'Brien submitted WWII Essay (1 day late)",
+        courseId: "course-2",
+        courseName: "World History",
+        timestamp: "2025-12-17T23:59:00",
+        read: true,
+        link: "/teacher/assignments/assign-2",
+    },
+    {
+        id: "tnotif-5",
+        type: "announcement",
+        title: "Announcement Sent",
+        message: "Your announcement was sent to Biology class",
+        courseId: "course-3",
+        courseName: "Biology",
+        timestamp: "2025-12-17T14:30:00",
+        read: true,
+    },
+];
+
+// Student Achievements
+export interface Achievement {
+    id: string;
+    title: string;
+    description: string;
+    icon: string;
+    earnedDate?: string;
+    unlockedAt?: string;
+    points: number;
+    category: "academic" | "engagement" | "streak" | "special";
+}
+
+export const mockAchievements: Achievement[] = [
+    {
+        id: "ach-1",
+        title: "Perfect Score",
+        description: "Scored 100% on an assignment",
+        icon: "trophy",
+        unlockedAt: "2025-12-10",
+        points: 100,
+        category: "academic",
+    },
+    {
+        id: "ach-2",
+        title: "7-Day Streak",
+        description: "Logged in for 7 consecutive days",
+        icon: "flame",
+        unlockedAt: "2025-12-15",
+        points: 75,
+        category: "streak",
+    },
+    {
+        id: "ach-3",
+        title: "Early Bird",
+        description: "Submitted 5 assignments before the due date",
+        icon: "zap",
+        unlockedAt: "2025-12-08",
+        points: 50,
+        category: "engagement",
+    },
+    {
+        id: "ach-4",
+        title: "Honor Roll",
+        description: "Maintained a GPA above 3.5",
+        icon: "star",
+        unlockedAt: "2025-11-30",
+        points: 150,
+        category: "academic",
+    },
+    {
+        id: "ach-5",
+        title: "Course Champion",
+        description: "Completed all assignments in a course",
+        icon: "target",
+        points: 200,
+        category: "academic",
+    },
+    {
+        id: "ach-6",
+        title: "Bookworm",
+        description: "Accessed course materials 50+ times",
+        icon: "book",
+        points: 75,
+        category: "engagement",
+    },
+];
+
+// Mock Enrollments (for student profile)
+export interface Enrollment {
+    id: string;
+    studentId: string;
+    courseId: string;
+    enrolledAt: string;
+    progress: number;
+}
+
+export const mockEnrollments: Enrollment[] = [
+    { id: "enroll-1", studentId: "student-1", courseId: "course-1", enrolledAt: "2025-09-01", progress: 78 },
+    { id: "enroll-2", studentId: "student-1", courseId: "course-2", enrolledAt: "2025-09-01", progress: 85 },
+    { id: "enroll-3", studentId: "student-1", courseId: "course-3", enrolledAt: "2025-09-01", progress: 62 },
+    { id: "enroll-4", studentId: "student-2", courseId: "course-1", enrolledAt: "2025-09-01", progress: 92 },
+    { id: "enroll-5", studentId: "student-2", courseId: "course-2", enrolledAt: "2025-09-01", progress: 88 },
+];
+
+// Mock Grades (for student profile)
+export interface Grade {
+    id: string;
+    studentId: string;
+    assignmentId: string;
+    score: number;
+    maxScore: number;
+    gradedAt: string;
+}
+
+export const mockGrades: Grade[] = [
+    { id: "grade-1", studentId: "student-1", assignmentId: "assign-1", score: 45, maxScore: 50, gradedAt: "2025-12-18" },
+    { id: "grade-2", studentId: "student-1", assignmentId: "assign-2", score: 88, maxScore: 100, gradedAt: "2025-12-17" },
+    { id: "grade-3", studentId: "student-1", assignmentId: "assign-3", score: 95, maxScore: 100, gradedAt: "2025-12-16" },
+    { id: "grade-4", studentId: "student-1", assignmentId: "assign-5", score: 78, maxScore: 100, gradedAt: "2025-12-15" },
+    { id: "grade-5", studentId: "student-2", assignmentId: "assign-1", score: 48, maxScore: 50, gradedAt: "2025-12-18" },
+];
+
+// Helper functions for notifications
+export function getUnreadNotificationCount(notifications: Notification[]): number {
+    return notifications.filter((n) => !n.read).length;
+}
+
+export function getStudentById(id: string): Student | undefined {
+    return mockStudents.find((student) => student.id === id);
+}
+
+export function getEnrollmentProgress(studentId: string, courseId: string): number {
+    const enrollment = mockEnrollments.find(
+        (e) => e.studentId === studentId && e.courseId === courseId
+    );
+    return enrollment?.progress ?? 0;
+}
+
+// Messages/Chat System
+export interface Message {
+    id: string;
+    senderId: string;
+    senderName: string;
+    senderRole: "teacher" | "student";
+    senderAvatar?: string;
+    content: string;
+    timestamp: string;
+    read: boolean;
+}
+
+export interface Conversation {
+    id: string;
+    participants: {
+        id: string;
+        name: string;
+        role: "teacher" | "student";
+        avatar?: string;
+    }[];
+    lastMessage: string;
+    lastMessageTime: string;
+    unreadCount: number;
+    messages: Message[];
+}
+
+export const mockConversations: Conversation[] = [
+    {
+        id: "conv-1",
+        participants: [
+            { id: "teacher-1", name: "Mr. Johnson", role: "teacher" },
+            { id: "student-1", name: "Alex Chen", role: "student" },
+        ],
+        lastMessage: "Great work on your last assignment! Keep it up.",
+        lastMessageTime: "2025-12-18T10:30:00",
+        unreadCount: 1,
+        messages: [
+            {
+                id: "msg-1",
+                senderId: "student-1",
+                senderName: "Alex Chen",
+                senderRole: "student",
+                content: "Hi Mr. Johnson, I had a question about the upcoming quiz.",
+                timestamp: "2025-12-17T14:00:00",
+                read: true,
+            },
+            {
+                id: "msg-2",
+                senderId: "teacher-1",
+                senderName: "Mr. Johnson",
+                senderRole: "teacher",
+                content: "Of course, Alex! What would you like to know?",
+                timestamp: "2025-12-17T14:15:00",
+                read: true,
+            },
+            {
+                id: "msg-3",
+                senderId: "student-1",
+                senderName: "Alex Chen",
+                senderRole: "student",
+                content: "Will the quiz cover chapters 5 and 6, or just chapter 5?",
+                timestamp: "2025-12-17T14:20:00",
+                read: true,
+            },
+            {
+                id: "msg-4",
+                senderId: "teacher-1",
+                senderName: "Mr. Johnson",
+                senderRole: "teacher",
+                content: "The quiz will cover both chapters. Make sure to review the key formulas from chapter 6.",
+                timestamp: "2025-12-17T14:30:00",
+                read: true,
+            },
+            {
+                id: "msg-5",
+                senderId: "teacher-1",
+                senderName: "Mr. Johnson",
+                senderRole: "teacher",
+                content: "Great work on your last assignment! Keep it up.",
+                timestamp: "2025-12-18T10:30:00",
+                read: false,
+            },
+        ],
+    },
+    {
+        id: "conv-2",
+        participants: [
+            { id: "teacher-1", name: "Mr. Johnson", role: "teacher" },
+            { id: "student-2", name: "Emma Wilson", role: "student" },
+        ],
+        lastMessage: "Thank you for the extension, I really appreciate it!",
+        lastMessageTime: "2025-12-17T16:45:00",
+        unreadCount: 0,
+        messages: [
+            {
+                id: "msg-6",
+                senderId: "student-2",
+                senderName: "Emma Wilson",
+                senderRole: "student",
+                content: "Mr. Johnson, I'm having trouble with the essay assignment. Can I get an extension?",
+                timestamp: "2025-12-17T15:00:00",
+                read: true,
+            },
+            {
+                id: "msg-7",
+                senderId: "teacher-1",
+                senderName: "Mr. Johnson",
+                senderRole: "teacher",
+                content: "Hi Emma, I understand. You can have until Friday. Please let me know if you need any help with the topic.",
+                timestamp: "2025-12-17T16:00:00",
+                read: true,
+            },
+            {
+                id: "msg-8",
+                senderId: "student-2",
+                senderName: "Emma Wilson",
+                senderRole: "student",
+                content: "Thank you for the extension, I really appreciate it!",
+                timestamp: "2025-12-17T16:45:00",
+                read: true,
+            },
+        ],
+    },
+    {
+        id: "conv-3",
+        participants: [
+            { id: "teacher-2", name: "Ms. Davis", role: "teacher" },
+            { id: "student-1", name: "Alex Chen", role: "student" },
+        ],
+        lastMessage: "Don't forget to submit your project proposal by tomorrow.",
+        lastMessageTime: "2025-12-18T09:00:00",
+        unreadCount: 1,
+        messages: [
+            {
+                id: "msg-9",
+                senderId: "teacher-2",
+                senderName: "Ms. Davis",
+                senderRole: "teacher",
+                content: "Hi Alex, I noticed you haven't submitted your project proposal yet.",
+                timestamp: "2025-12-17T11:00:00",
+                read: true,
+            },
+            {
+                id: "msg-10",
+                senderId: "student-1",
+                senderName: "Alex Chen",
+                senderRole: "student",
+                content: "I'm almost done! I'll have it ready by tomorrow morning.",
+                timestamp: "2025-12-17T12:00:00",
+                read: true,
+            },
+            {
+                id: "msg-11",
+                senderId: "teacher-2",
+                senderName: "Ms. Davis",
+                senderRole: "teacher",
+                content: "Don't forget to submit your project proposal by tomorrow.",
+                timestamp: "2025-12-18T09:00:00",
+                read: false,
+            },
+        ],
+    },
+    {
+        id: "conv-4",
+        participants: [
+            { id: "teacher-1", name: "Mr. Johnson", role: "teacher" },
+            { id: "student-3", name: "Marcus Johnson", role: "student" },
+        ],
+        lastMessage: "Please see me after class about your recent test.",
+        lastMessageTime: "2025-12-16T13:00:00",
+        unreadCount: 0,
+        messages: [
+            {
+                id: "msg-12",
+                senderId: "teacher-1",
+                senderName: "Mr. Johnson",
+                senderRole: "teacher",
+                content: "Please see me after class about your recent test.",
+                timestamp: "2025-12-16T13:00:00",
+                read: true,
+            },
+        ],
+    },
+    {
+        id: "conv-5",
+        participants: [
+            { id: "teacher-3", name: "Mrs. Smith", role: "teacher" },
+            { id: "student-1", name: "Alex Chen", role: "student" },
+        ],
+        lastMessage: "Your lab report was excellent! Very thorough analysis.",
+        lastMessageTime: "2025-12-15T14:30:00",
+        unreadCount: 0,
+        messages: [
+            {
+                id: "msg-13",
+                senderId: "teacher-3",
+                senderName: "Mrs. Smith",
+                senderRole: "teacher",
+                content: "Your lab report was excellent! Very thorough analysis.",
+                timestamp: "2025-12-15T14:30:00",
+                read: true,
+            },
+            {
+                id: "msg-14",
+                senderId: "student-1",
+                senderName: "Alex Chen",
+                senderRole: "student",
+                content: "Thank you Mrs. Smith! I really enjoyed working on that experiment.",
+                timestamp: "2025-12-15T15:00:00",
+                read: true,
+            },
+        ],
+    },
+];
+
+// Helper to get conversations for a specific user
+export function getConversationsForUser(userId: string): Conversation[] {
+    return mockConversations.filter((conv) =>
+        conv.participants.some((p) => p.id === userId)
+    );
+}
+
+// Helper to get unread message count for a user
+export function getUnreadMessageCount(userId: string): number {
+    const userConversations = getConversationsForUser(userId);
+    return userConversations.reduce((sum, conv) => {
+        const unreadInConv = conv.messages.filter(
+            (m) => m.senderId !== userId && !m.read
+        ).length;
+        return sum + unreadInConv;
+    }, 0);
+}
